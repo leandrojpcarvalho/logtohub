@@ -1,6 +1,5 @@
 import { WebAPIPlatformError } from "@slack/web-api";
 import { BotErrorModules, LogLike } from "@domain/index.js";
-import friendlyMessages from "./friendlyMessages.js";
 import { BotError } from "@utils/index.js";
 
 const SLACK_CHANNEL_NAME_MAX = 80;
@@ -65,11 +64,7 @@ export function toSlackBotError(
 ): BotError {
   const code = getSlackErrorCode(err);
 
-  if (code)
-    return new BotError(
-      friendlyMessages[code] ?? `Erro do Slack: ${code}`,
-      module,
-    );
+  if (code) return new BotError(`Erro do Slack: ${code}`, module);
 
   return new BotError(err instanceof Error ? err.message : String(err), module);
 }

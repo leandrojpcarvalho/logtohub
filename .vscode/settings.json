@@ -1,6 +1,0 @@
-{
-  "js/ts.tsdk.path": "node_modules/typescript/lib",
-  "editor.formatOnSave": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.inlineSuggest.enabled": false
-}
