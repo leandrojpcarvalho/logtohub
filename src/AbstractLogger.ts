@@ -54,8 +54,6 @@ export abstract class Logger implements Platform {
   }
 
   private validChannelToCreate(channel: CreateTextChannelProps) {
-    // Comparação exata: a busca parcial de getChannelByName faria "api"
-    // colidir com "bot-error-api" ao criar "bot-notification-api".
     const candidates = new Set(
       [channel.name, generateChannelName(channel)].map((n) =>
         this.normalizeChannelName(n)
@@ -83,13 +81,7 @@ export abstract class Logger implements Platform {
     return newChannel;
   }
 
-  /**
-   * Cria os canais pendentes e marca a instância como pronta.
-   *
-   * Nunca rejeita: as subclasses chamam este método no construtor sem `await`.
-   * Se nenhum canal puder ser usado, o erro fica guardado e é lançado por
-   * `awaitReady()` e `log()`.
-   */
+  /** Cria os canais pendentes e marca a instância como pronta. */
   public async processChannels(creation: CreationChannels): Promise<void> {
     try {
       await this.createPendingChannels(creation);
