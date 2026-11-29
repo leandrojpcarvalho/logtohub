@@ -372,10 +372,68 @@ const logger = await TelegramLogger.getInstance({
 });
 ```
 
+### Slack
+
+O LogToHub também suporta Slack, usando a Web API oficial (`@slack/web-api`). Cada canal de log vira um canal do workspace.
+
+#### Criando o app no Slack
+
+1. Acesse [api.slack.com/apps](https://api.slack.com/apps), clique em **Create New App** e escolha **From scratch**.
+2. Em **OAuth & Permissions**, adicione os **Bot Token Scopes**:
+   - `chat:write`: enviar mensagens
+   - `channels:read`, `channels:manage`, `channels:join`: listar, criar e entrar em canais públicos
+   - `groups:read`, `groups:write`: apenas se usar canais privados
+   - `channels:write.invites`, `groups:write.invites`: apenas se usar `members`
+3. Clique em **Install to Workspace** e copie o **Bot User OAuth Token** (`xoxb-...`).
+
+```typescript
+import { SlackLogger, ChannelType } from 'logtohub';
+
+const logger = await SlackLogger.getInstance({
+  APIToken: process.env.SLACK_BOT_TOKEN!,
+  internalLogs: true,
+  members: ["U0123ABCD"],
+  channelBots: [
+    { name: "api", type: ChannelType.BotError, slack: { private: true } },
+    { name: "deploy", type: ChannelType.BotNotification },
+  ],
+});
+
+await logger.awaitReady();
+
+await logger.log({
+  channel: { type: ChannelType.BotError },
+  message: { error: "Falha ao conectar no banco" },
+});
+```
+
+Os canais acima são criados como `#bot-error-api` e `#bot-notification-deploy`. Nas próximas inicializações, os canais em que o bot já é membro são reaproveitados.
+
+**Importante:** o bot só mapeia canais dos quais é membro. Se um canal com o mesmo nome já existir sem o bot, convide-o com `/invite @seu-app`.
+
+#### Opções
+
+| Opção | Tipo | Descrição |
+| --- | --- | --- |
+| `APIToken` | `string` | Bot User OAuth Token (`xoxb-...`) |
+| `channelBots` | `SlackChannelProps[]` | Canais a criar ou mapear (padrão: canais de notificação e erro) |
+| `internalLogs` | `boolean` | Exibe logs internos no console |
+| `teamId` | `string` | Opcional. Valida se o token pertence a esse workspace |
+| `privateChannels` | `boolean` | Cria os canais como privados (padrão: `false`) |
+| `members` | `string[]` | IDs de usuários convidados para todos os canais criados |
+
+Por canal (`channelBots[].slack`): `private` e `members` (somados aos `members` globais).
+
+#### Destruindo a Instância
+
+```typescript
+await logger.destroy();
+```
+
 ## 🗺️ Roadmap
 
 - [X] Suporte a Telegram
-- [ ] Suporte a Slack
+- [X] Suporte a Slack
 - [ ] Suporte a Email
 - [ ] Filtros de log por nível (INFO, WARN, ERROR, DEBUG)
 - [ ] Rate limiting configurável
@@ -399,6 +457,8 @@ MIT © [Walefy](https://github.com/walefy)
 - [Como criar um bot Discord](https://discord.com/developers/docs/intro)
 - [Obter token do bot Discord](https://discord.com/developers/applications)
 - [Documentação Grammy (Telegram)](https://grammy.dev/)
+- [Slack Web API (Node SDK)](https://tools.slack.dev/node-slack-sdk/web-api)
+- [Criar um app no Slack](https://api.slack.com/apps)
 - [Como criar um bot Telegram](https://core.telegram.org/bots/tutorial)
 
 ---
